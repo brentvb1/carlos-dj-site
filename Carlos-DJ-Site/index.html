@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DJ Carlos — Mexico City</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple: #8B5CF6;
+      --pink:   #EC4899;
+      --bg:     #0D0D0D;
+      --surface: #161616;
+      --text:   #F5F5F5;
+      --muted:  #888;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── Animated gradient canvas layer ── */
+    #gradient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: var(--bg);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #gradient-bg::before,
+    #gradient-bg::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.18;
+    }
+    #gradient-bg::before {
+      width: 700px; height: 700px;
+      background: var(--purple);
+      top: -200px; left: -200px;
+      animation: drift1 12s ease-in-out infinite alternate;
+    }
+    #gradient-bg::after {
+      width: 600px; height: 600px;
+      background: var(--pink);
+      bottom: -150px; right: -150px;
+      animation: drift2 14s ease-in-out infinite alternate;
+    }
+    @keyframes drift1 {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(120px, 80px) scale(1.15); }
+    }
+    @keyframes drift2 {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(-100px, -60px) scale(1.2); }
+    }
+
+    /* ── Navigation ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 5vw;
+      background: rgba(13,13,13,0.75);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(139,92,246,0.15);
+    }
+    .nav-logo {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .nav-links {
+      display: flex;
+      gap: 2.2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links .book-link a {
+      color: var(--pink);
+    }
+    .nav-links .book-link a:hover { color: #fff; }
+
+    /* hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+      background: none;
+      border: none;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+
+    /* ── Hero ── */
+    #home {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6rem 5vw 4rem;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.4rem;
+    }
+
+    .hero-name {
+      font-size: clamp(3.5rem, 13vw, 9.5rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      line-height: 1;
+      text-transform: uppercase;
+      color: #fff;
+      /* neon glow */
+      text-shadow:
+        0 0 4px  #fff,
+        0 0 8px  #fff,
+        0 0 16px rgba(139,92,246,1),
+        0 0 32px rgba(139,92,246,1),
+        0 0 60px rgba(139,92,246,0.9),
+        0 0 90px rgba(139,92,246,0.75),
+        0 0 16px rgba(236,72,153,0.9),
+        0 0 40px rgba(236,72,153,0.8),
+        0 0 80px rgba(236,72,153,0.65),
+        0 0 140px rgba(236,72,153,0.45),
+        0 0 220px rgba(236,72,153,0.25);
+      animation: neon-pulse 3.5s ease-in-out infinite;
+    }
+    @keyframes neon-pulse {
+      0%, 100% {
+        text-shadow:
+          0 0 4px  #fff,
+          0 0 8px  #fff,
+          0 0 16px rgba(139,92,246,1),
+          0 0 32px rgba(139,92,246,1),
+          0 0 60px rgba(139,92,246,0.9),
+          0 0 90px rgba(139,92,246,0.75),
+          0 0 16px rgba(236,72,153,0.9),
+          0 0 40px rgba(236,72,153,0.8),
+          0 0 80px rgba(236,72,153,0.65),
+          0 0 140px rgba(236,72,153,0.45),
+          0 0 220px rgba(236,72,153,0.25);
+      }
+      50% {
+        text-shadow:
+          0 0 2px  #fff,
+          0 0 6px  rgba(255,255,255,0.6),
+          0 0 12px rgba(236,72,153,1),
+          0 0 28px rgba(236,72,153,1),
+          0 0 55px rgba(236,72,153,0.85),
+          0 0 85px rgba(236,72,153,0.7),
+          0 0 12px rgba(139,92,246,0.9),
+          0 0 35px rgba(139,92,246,0.8),
+          0 0 70px rgba(139,92,246,0.6),
+          0 0 130px rgba(139,92,246,0.4),
+          0 0 210px rgba(139,92,246,0.2);
+      }
+    }
+
+    .hero-tagline {
+      margin-top: 1.5rem;
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      color: #bbb;
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      max-width: 520px;
+    }
+
+    .hero-tagline em {
+      font-style: normal;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 600;
+    }
+
+    .btn-book {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 2.8rem;
+      padding: 1rem 2.6rem;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: #fff;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow:
+        0 0 20px rgba(139,92,246,0.5),
+        0 0 40px rgba(236,72,153,0.25);
+    }
+    .btn-book:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow:
+        0 0 30px rgba(139,92,246,0.7),
+        0 0 60px rgba(236,72,153,0.4);
+    }
+    .btn-book:active { transform: translateY(0) scale(0.98); }
+
+    .btn-arrow { font-size: 1.1rem; transition: transform 0.2s; }
+    .btn-book:hover .btn-arrow { transform: translateX(4px); }
+
+    .hero-scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      animation: bounce 2.5s ease-in-out infinite;
+    }
+    .hero-scroll-hint::after {
+      content: '';
+      width: 1px;
+      height: 32px;
+      background: linear-gradient(to bottom, var(--purple), transparent);
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50%       { transform: translateX(-50%) translateY(6px); }
+    }
+
+    /* ── Section wrapper ── */
+    section {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Gigs ── */
+    #gigs {
+      padding: 5rem 0 6rem;
+    }
+    .section-header {
+      text-align: center;
+      padding: 0 5vw 2.8rem;
+    }
+    .section-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--purple);
+      margin-bottom: 0.6rem;
+    }
+    .section-title {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .gigs-track {
+      display: flex;
+      gap: 1.4rem;
+      padding: 0.5rem 5vw 1.4rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--purple) transparent;
+    }
+    .gigs-track::-webkit-scrollbar { height: 4px; }
+    .gigs-track::-webkit-scrollbar-track { background: transparent; }
+    .gigs-track::-webkit-scrollbar-thumb {
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      border-radius: 2px;
+    }
+
+    .gig-card {
+      flex: 0 0 260px;
+      scroll-snap-align: start;
+      background: var(--surface);
+      border: 1px solid rgba(139,92,246,0.15);
+      border-radius: 16px;
+      padding: 1.6rem 1.4rem;
+      transition: transform 0.28s cubic-bezier(0.25,0.46,0.45,0.94), border-color 0.28s, box-shadow 0.28s;
+      will-change: transform;
+      cursor: default;
+    }
+    .gig-card:hover {
+      transform: translateY(-6px) scale(1.03);
+      border-color: rgba(236,72,153,0.5);
+      box-shadow: 0 20px 60px rgba(236,72,153,0.22), 0 8px 24px rgba(0,0,0,0.45);
+    }
+    @media (hover: none) {
+      .gig-card:hover { transform: none; border-color: rgba(139,92,246,0.15); box-shadow: none; }
+      .gig-card.is-touching {
+        transform: translateY(-4px) scale(1.02);
+        border-color: rgba(236,72,153,0.45);
+        box-shadow: 0 14px 40px rgba(236,72,153,0.18), 0 6px 16px rgba(0,0,0,0.35);
+        transition: transform 0.12s cubic-bezier(0.25,0.46,0.45,0.94), border-color 0.12s, box-shadow 0.12s;
+      }
+    }
+
+    .gig-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 50px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1.1rem;
+    }
+    .badge-club    { background: rgba(139,92,246,0.2); color: var(--purple); }
+    .badge-festival{ background: rgba(236,72,153,0.18); color: var(--pink); }
+    .badge-private { background: rgba(255,255,255,0.07); color: #ccc; }
+    .badge-rooftop { background: rgba(251,191,36,0.15); color: #FBBF24; }
+
+    .gig-date {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1;
+    }
+    .gig-month {
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+    .gig-divider {
+      height: 1px;
+      background: rgba(255,255,255,0.07);
+      margin: 1rem 0;
+    }
+    .gig-venue {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+    .gig-location {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .gig-cta {
+      display: inline-block;
+      margin-top: 1.2rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--purple);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .gig-cta:hover { color: var(--pink); }
+
+    /* ── Mixes teaser ── */
+    #mixes {
+      padding: 5rem 5vw 6rem;
+    }
+    .mixes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 1.2rem;
+      margin-top: 2.8rem;
+    }
+    .mix-card {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .mix-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(236,72,153,0.35);
+    }
+    .mix-thumb {
+      width: 100%;
+      aspect-ratio: 16/9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      position: relative;
+    }
+    .mix-thumb::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 40%, var(--surface));
+    }
+    .mix-play {
+      position: absolute;
+      z-index: 1;
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      color: #fff;
+      transition: background 0.2s, transform 0.2s;
+      cursor: pointer;
+    }
+    .mix-card:hover .mix-play {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      transform: scale(1.12);
+    }
+    .mix-info { padding: 1rem 1.1rem 1.2rem; }
+    .mix-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.25rem; }
+    .mix-meta  { font-size: 0.78rem; color: var(--muted); }
+
+    /* ── Book CTA ── */
+    #book {
+      padding: 6rem 5vw;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    #book::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 50%,
+          rgba(139,92,246,0.08) 0%,
+          transparent 70%);
+      pointer-events: none;
+    }
+    .book-card {
+      position: relative;
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid rgba(139,92,246,0.2);
+      border-radius: 24px;
+      padding: 3.5rem 2.5rem;
+    }
+    .book-card::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(139,92,246,0.4), rgba(236,72,153,0.4));
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .book-card:hover::before { opacity: 1; }
+    .book-card .section-label { margin-bottom: 1rem; }
+    .book-card h2 {
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+    .book-card p {
+      color: #aaa;
+      font-size: 1rem;
+      max-width: 420px;
+      margin: 0 auto 2rem;
+      line-height: 1.65;
+    }
+    .book-contact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 1.4rem;
+    }
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .contact-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--purple);
+    }
+
+    /* ── Page loader ── */
+    #page-loader {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 2.2rem; background: #0d0d0d;
+    }
+    .loader-logo {
+      font-size: clamp(2.2rem, 7vw, 4rem);
+      font-weight: 900; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #fff;
+      text-shadow:
+        0 0 8px #fff,
+        0 0 20px rgba(139,92,246,1),
+        0 0 40px rgba(139,92,246,0.8),
+        0 0 70px rgba(139,92,246,0.55),
+        0 0 16px rgba(236,72,153,0.9),
+        0 0 50px rgba(236,72,153,0.6);
+      animation: loader-pulse 1.5s ease-in-out infinite alternate;
+    }
+    @keyframes loader-pulse {
+      from { opacity: 0.82; }
+      to   { opacity: 1; }
+    }
+    .loader-bar-track {
+      width: min(260px, 65vw); height: 3px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 3px; overflow: hidden;
+    }
+    .loader-bar {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      border-radius: 3px;
+      animation: loader-fill 1.4s cubic-bezier(0.4,0,0.2,1) forwards;
+    }
+    @keyframes loader-fill {
+      from { width: 0%; }
+      to   { width: 100%; }
+    }
+
+    /* ── Footer ── */
+    footer {
+      position: relative; z-index: 1;
+      padding: 0 5vw;
+    }
+    footer::before {
+      content: '';
+      display: block; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--purple) 25%, var(--pink) 75%, transparent);
+    }
+    .footer-top {
+      display: flex; align-items: center;
+      justify-content: space-between; flex-wrap: wrap;
+      gap: 1rem; padding: 1.8rem 0 1.2rem;
+    }
+    .footer-bottom {
+      display: flex; align-items: center;
+      justify-content: space-between; flex-wrap: wrap;
+      gap: 0.5rem; padding: 0.9rem 0 1.8rem;
+      border-top: 1px solid rgba(255,255,255,0.04);
+    }
+    .footer-logo {
+      font-weight: 800; font-size: 1rem; letter-spacing: 0.12em;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .footer-email {
+      font-size: 0.82rem; color: var(--pink);
+      text-decoration: none; letter-spacing: 0.02em;
+      transition: opacity 0.2s;
+    }
+    .footer-email:hover { opacity: 0.72; }
+    .footer-copy { font-size: 0.78rem; color: var(--muted); }
+    .social-links { display: flex; gap: 0.75rem; }
+    .social-links a {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted); text-decoration: none;
+      transition: border-color 0.22s, color 0.22s, background 0.22s;
+    }
+    .social-links a:hover {
+      border-color: var(--pink); color: var(--pink);
+      background: rgba(236,72,153,0.08);
+    }
+    .social-links svg { width: 16px; height: 16px; fill: currentColor; }
+
+    /* ── Scroll animations ── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+      transition-delay: var(--delay, 0ms);
+    }
+    .fade-up.in-view { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) { .fade-up { transition: none; } }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .hamburger { display: flex; }
+      .nav-links {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(13,13,13,0.97);
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2.5rem;
+        z-index: 99;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { font-size: 1.2rem; }
+      .gig-card { flex: 0 0 220px; }
+      .book-card { padding: 2.2rem 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Page loader -->
+<div id="page-loader" aria-hidden="true">
+  <div class="loader-logo">DJ Carlos</div>
+  <div class="loader-bar-track">
+    <div class="loader-bar"></div>
+  </div>
+</div>
+<script>
+(function () {
+  var loader = document.getElementById('page-loader');
+  var bar    = loader.querySelector('.loader-bar');
+  var loaded = false, animDone = false;
+  function dismiss() {
+    loader.style.transition = 'opacity 0.5s ease';
+    loader.style.opacity = '0';
+    setTimeout(function () { loader.remove(); }, 520);
+  }
+  function tryDismiss() { if (loaded && animDone) dismiss(); }
+  setTimeout(function () { animDone = true; tryDismiss(); }, 1400);
+  if (document.readyState === 'complete') { loaded = true; }
+  else { window.addEventListener('load', function () { loaded = true; tryDismiss(); }); }
+}());
+</script>
+
+<!-- Animated background -->
+<div id="gradient-bg"></div>
+
+<!-- Navigation -->
+<nav>
+  <span class="nav-logo">DJ Carlos</span>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#home" onclick="closeNav()">Home</a></li>
+    <li><a href="mixes.html" onclick="closeNav()">Mixes</a></li>
+    <li class="book-link"><a href="booking.html" onclick="closeNav()">Book</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Menu" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Hero -->
+<section id="home">
+  <p class="hero-eyebrow">Mexico City's Premier DJ</p>
+  <h1 class="hero-name">DJ Carlos</h1>
+  <p class="hero-tagline">
+    Bringing the Beat to <em>Mexico City &amp; Beyond.</em>
+  </p>
+  <a href="#book" class="btn-book">
+    Book Now <span class="btn-arrow">→</span>
+  </a>
+  <div class="hero-scroll-hint">Scroll</div>
+</section>
+
+<!-- Upcoming Gigs -->
+<section id="gigs">
+  <div class="section-header">
+    <p class="section-label">On the Radar</p>
+    <h2 class="section-title">Upcoming Gigs</h2>
+  </div>
+  <div class="gigs-track">
+
+    <div class="gig-card">
+      <span class="gig-badge badge-club">Club Night</span>
+      <div class="gig-date">23</div>
+      <div class="gig-month">May 2026</div>
+      <div class="gig-divider"></div>
+      <div class="gig-venue">Bar Americas</div>
+      <div class="gig-location">Condesa, Mexico City</div>
+      <a href="#book" class="gig-cta">Get Tickets →</a>
+    </div>
+
+    <div class="gig-card">
+      <span class="gig-badge badge-festival">Festival</span>
+      <div class="gig-date">01</div>
+      <div class="gig-month">Jun 2026</div>
+      <div class="gig-divider"></div>
+      <div class="gig-venue">Foro Sol Stage 3</div>
+      <div class="gig-location">Iztacalco, Mexico City</div>
+      <a href="#book" class="gig-cta">Get Tickets →</a>
+    </div>
+
+    <div class="gig-card">
+      <span class="gig-badge badge-rooftop">Rooftop</span>
+      <div class="gig-date">14</div>
+      <div class="gig-month">Jun 2026</div>
+      <div class="gig-divider"></div>
+      <div class="gig-venue">Azotea CDMX</div>
+      <div class="gig-location">Roma Norte, Mexico City</div>
+      <a href="#book" class="gig-cta">Get Tickets →</a>
+    </div>
+
+    <div class="gig-card">
+      <span class="gig-badge badge-private">Private Event</span>
+      <div class="gig-date">28</div>
+      <div class="gig-month">Jun 2026</div>
+      <div class="gig-divider"></div>
+      <div class="gig-venue">Grand Fiesta Americana</div>
+      <div class="gig-location">Polanco, Mexico City</div>
+      <a href="#book" class="gig-cta">Inquire →</a>
+    </div>
+
+    <div class="gig-card">
+      <span class="gig-badge badge-club">Club Night</span>
+      <div class="gig-date">12</div>
+      <div class="gig-month">Jul 2026</div>
+      <div class="gig-divider"></div>
+      <div class="gig-venue">Salon Los Ángeles</div>
+      <div class="gig-location">Guerrero, Mexico City</div>
+      <a href="#book" class="gig-cta">Get Tickets →</a>
+    </div>
+
+    <div class="gig-card">
+      <span class="gig-badge badge-festival">Festival</span>
+      <div class="gig-date">19</div>
+      <div class="gig-month">Jul 2026</div>
+      <div class="gig-divider"></div>
+      <div class="gig-venue">Corona Capital Stage</div>
+      <div class="gig-location">Mexico City</div>
+      <a href="#book" class="gig-cta">Get Tickets →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- Mixes -->
+<section id="mixes">
+  <div class="section-header">
+    <p class="section-label">Latest Drops</p>
+    <h2 class="section-title">Featured Mixes</h2>
+  </div>
+  <div class="mixes-grid">
+
+    <div class="mix-card">
+      <div class="mix-thumb" style="background: linear-gradient(135deg,#2d1b69,#0d0d0d);">
+        <div class="mix-play">▶</div>
+      </div>
+      <div class="mix-info">
+        <div class="mix-title">Noche Eléctrica Vol. 4</div>
+        <div class="mix-meta">Techno · House · 72 min</div>
+      </div>
+    </div>
+
+    <div class="mix-card">
+      <div class="mix-thumb" style="background: linear-gradient(135deg,#6d1b45,#0d0d0d);">
+        <div class="mix-play">▶</div>
+      </div>
+      <div class="mix-info">
+        <div class="mix-title">Rooftop Sessions Live</div>
+        <div class="mix-meta">Deep House · 90 min</div>
+      </div>
+    </div>
+
+    <div class="mix-card">
+      <div class="mix-thumb" style="background: linear-gradient(135deg,#1b3b6d,#0d0d0d);">
+        <div class="mix-play">▶</div>
+      </div>
+      <div class="mix-info">
+        <div class="mix-title">Cumbia Futuro</div>
+        <div class="mix-meta">Electronic Cumbia · 60 min</div>
+      </div>
+    </div>
+
+    <div class="mix-card">
+      <div class="mix-thumb" style="background: linear-gradient(135deg,#1b5c3b,#0d0d0d);">
+        <div class="mix-play">▶</div>
+      </div>
+      <div class="mix-info">
+        <div class="mix-title">Amanecer Set — Corona Capital</div>
+        <div class="mix-meta">Progressive · Trance · 55 min</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Book CTA -->
+<section id="book">
+  <div class="book-card">
+    <p class="section-label">Bookings &amp; Inquiries</p>
+    <h2>Ready to Make it Unforgettable?</h2>
+    <p>
+      From intimate rooftop gatherings to massive festival stages —
+      Carlos brings world-class energy to every crowd.
+      Reach out and let's build something special.
+    </p>
+    <a href="mailto:bookings@djcarlos.mx" class="btn-book">
+      Send a Booking Request <span class="btn-arrow">→</span>
+    </a>
+    <div class="book-contact">
+      <div class="contact-item">
+        <div class="contact-dot"></div>
+        bookings@djcarlos.mx
+      </div>
+      <div class="contact-item">
+        <div class="contact-dot" style="background:var(--pink)"></div>
+        +52 55 1234 5678
+      </div>
+      <div class="contact-item">
+        <div class="contact-dot"></div>
+        Mexico City &amp; Worldwide
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-top">
+    <span class="footer-logo">DJ Carlos</span>
+    <nav class="social-links" aria-label="Social media">
+      <a href="#" aria-label="SoundCloud">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1.175 12.225C.692 12.225.27 11.809.27 11.296c0-.513.422-.929.905-.929.283 0 .539.128.712.33.086-.734.43-1.402.971-1.885.566-.506 1.309-.786 2.083-.786.297 0 .59.04.87.12.4-.935 1.296-1.59 2.342-1.59.38 0 .746.092 1.074.267.376-1.278 1.548-2.22 2.934-2.22 1.683 0 3.047 1.363 3.047 3.047 0 .089-.005.178-.013.267.083-.01.168-.015.253-.015 1.343 0 2.432 1.08 2.432 2.413 0 1.333-1.09 2.412-2.432 2.412H1.175z"/></svg>
+      </a>
+      <a href="#" aria-label="Spotify">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+      </a>
+      <a href="#" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+      </a>
+      <a href="#" aria-label="YouTube">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+      </a>
+    </nav>
+  </div>
+  <div class="footer-bottom">
+    <a href="mailto:bookings@djcarlos.mx" class="footer-email">bookings@djcarlos.mx</a>
+    <span class="footer-copy">© 2026 DJ Carlos. All rights reserved.</span>
+  </div>
+</footer>
+
+<script>
+  function toggleNav() {
+    const nav = document.getElementById('navLinks');
+    nav.classList.toggle('open');
+  }
+  function closeNav() {
+    document.getElementById('navLinks').classList.remove('open');
+  }
+
+  // Gig card touch feedback
+  document.querySelectorAll('.gig-card').forEach(card => {
+    card.addEventListener('touchstart', () => card.classList.add('is-touching'), { passive: true });
+    card.addEventListener('touchend',   () => card.classList.remove('is-touching'), { passive: true });
+    card.addEventListener('touchcancel',() => card.classList.remove('is-touching'), { passive: true });
+  });
+
+  // Subtle parallax on hero name
+  const heroName = document.querySelector('.hero-name');
+  window.addEventListener('mousemove', e => {
+    const x = (e.clientX / window.innerWidth - 0.5) * 10;
+    const y = (e.clientY / window.innerHeight - 0.5) * 6;
+    heroName.style.textShadow = `
+      0 0 4px #fff,
+      0 0 8px #fff,
+      ${x * 0.4}px ${y * 0.4}px 16px rgba(139,92,246,1),
+      ${x * 0.6}px ${y * 0.6}px 32px rgba(139,92,246,1),
+      ${x * 0.8}px ${y * 0.8}px 60px rgba(139,92,246,0.9),
+      ${x}px ${y}px 90px rgba(139,92,246,0.75),
+      0 0 16px rgba(236,72,153,0.9),
+      ${x * 0.3}px ${y * 0.3}px 40px rgba(236,72,153,0.8),
+      0 0 80px rgba(236,72,153,0.65),
+      0 0 140px rgba(236,72,153,0.45),
+      0 0 220px rgba(236,72,153,0.25)
+    `;
+  });
+
+  // Scroll fade-in animations
+  (function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in-view');
+        io.unobserve(e.target);
+      });
+    }, { threshold: 0.12 });
+
+    // Section headers + book card: each observed individually
+    document.querySelectorAll('.section-header, .book-card').forEach(function (el) {
+      el.classList.add('fade-up');
+      io.observe(el);
+    });
+
+    // Gig cards: staggered left-to-right, fired when section header enters view
+    document.querySelectorAll('.gig-card').forEach(function (el, i) {
+      el.classList.add('fade-up');
+      el.style.setProperty('--delay', (i * 80) + 'ms');
+    });
+
+    // Mix cards: staggered, fired when section header enters view
+    document.querySelectorAll('.mix-card').forEach(function (el, i) {
+      el.classList.add('fade-up');
+      el.style.setProperty('--delay', (i * 90) + 'ms');
+    });
+
+    function groupTrigger(cardSel, headerSel) {
+      var header = document.querySelector(headerSel);
+      if (!header) return;
+      var obs = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        document.querySelectorAll(cardSel).forEach(function (el) {
+          el.classList.add('in-view');
+        });
+        obs.disconnect();
+      }, { threshold: 0.2 });
+      obs.observe(header);
+    }
+
+    groupTrigger('.gig-card', '#gigs .section-header');
+    groupTrigger('.mix-card', '#mixes .section-header');
+  }());
+</script>
+
+</body>
+</html>
